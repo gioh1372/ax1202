@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f7fb">
+<title>공학용 계산기 | Workspace</title>
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--ink:#172033;--muted:#718096;--line:#e7ebf2;--accent:#315efb;--accent-soft:#edf1ff;--key:#f5f7fb;--shadow:0 18px 55px rgba(24,39,75,.09)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif;min-height:100vh}
+.topbar{height:70px;background:rgba(255,255,255,.88);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,64px);position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:750;letter-spacing:-.03em}.brand-mark{width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:19px}
+.topnav{display:flex;gap:8px}.topnav a{color:#536078;text-decoration:none;font-size:13px;font-weight:650;padding:9px 14px;border:1px solid var(--line);border-radius:9px;transition:.18s}.topnav a:hover{color:var(--accent);border-color:#b9c7ff;background:var(--accent-soft);transform:translateY(-1px)}
+main{width:min(1120px,calc(100% - 36px));margin:44px auto 60px}.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:25px}.eyebrow{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}.intro h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.055em;margin:8px 0}.intro p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}.status{white-space:nowrap;color:#64748b;font-size:12px;display:flex;align-items:center;gap:7px}.dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px #dcfce7}
+.workspace{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.8fr);gap:20px;align-items:start}.calculator,.side-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.calculator{padding:22px}.calc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.calc-head strong{font-size:14px}.mode{display:flex;background:#f1f4f9;padding:3px;border-radius:8px}.mode button{border:0;background:transparent;padding:6px 11px;border-radius:6px;color:#667085;font-size:11px;font-weight:750;cursor:pointer}.mode button.active{background:#fff;color:var(--accent);box-shadow:0 1px 4px #17203318}
+.display{min-height:122px;background:#f8faff;border:1px solid #e9eefb;border-radius:13px;padding:17px 19px;margin-bottom:17px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}.display-meta{display:flex;justify-content:space-between;color:#9aa5b6;font-size:11px}.expression{font-size:clamp(17px,2.5vw,22px);color:#65718a;text-align:right;min-height:28px;overflow-wrap:anywhere}.result{font-size:clamp(28px,4vw,36px);font-weight:750;letter-spacing:-.045em;text-align:right;overflow-wrap:anywhere}.result.error{color:#dc5252;font-size:20px}
+.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.key{border:1px solid transparent;border-radius:10px;min-height:51px;background:var(--key);color:#27334a;font-size:15px;font-weight:650;cursor:pointer;transition:background .12s,border-color .12s,transform .12s;user-select:none}.key:hover{background:#eaf0ff;border-color:#d4deff;color:var(--accent)}.key:active{transform:scale(.95);background:#dce5ff}.key.fn{font-size:13px;color:#53617a;background:#f0f3f8}.key.utility{color:#d14b55;background:#fff1f2}.key.operator{color:var(--accent);background:#edf1ff;font-size:19px}.key.equals{background:var(--accent);color:#fff;font-size:20px;box-shadow:0 6px 14px #315efb35}.key.equals:hover{background:#244fe7}.key.zero{grid-column:span 2}
+.side{display:grid;gap:16px}.side-card{padding:19px}.side-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.side-title h2{font-size:14px;margin:0}.side-title button{border:0;background:transparent;color:var(--muted);font-size:11px;cursor:pointer}.side-title button:hover{color:var(--accent)}.history-empty{color:#9aa5b6;font-size:12px;text-align:center;padding:25px 5px}.history-list{display:grid;gap:8px;max-height:240px;overflow:auto}.history-item{width:100%;text-align:right;border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px 12px;cursor:pointer}.history-item:hover{border-color:#bdcaff;background:#f8faff}.history-item span{display:block;color:#8792a5;font-size:11px;margin-bottom:4px}.history-item strong{font-size:15px}.tips{font-size:12px;color:#718096;line-height:1.8}.tips kbd{background:#f1f4f9;border:1px solid #e3e8f0;border-radius:4px;padding:1px 5px;color:#4b5870;font-family:inherit}
+.footer{border-top:1px solid var(--line);margin-top:28px;padding-top:17px;color:#98a2b3;font-size:11px;display:flex;justify-content:space-between;gap:12px}
+@media(max-width:760px){main{margin-top:28px}.workspace{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.intro{align-items:start;flex-direction:column}.status{align-self:flex-start}}
+@media(max-width:480px){.topbar{height:62px;padding:0 14px}.brand{font-size:13px}.topnav{gap:4px}.topnav a{padding:8px 9px;font-size:11px}main{width:calc(100% - 22px)}.calculator{padding:14px}.keys{gap:6px}.key{min-height:48px;font-size:14px}.key.fn{font-size:11px}.side{grid-template-columns:1fr}.footer{flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark">∑</span><span>ENGINEERING CALC</span></div>
+  <nav class="topnav" aria-label="프로젝트 메뉴">
+    <a href="1.html">1 · 기획문서</a><a href="2.html">2 · 코딩결과</a><a href="3.html">3 · 최종프로젝트</a>
+  </nav>
+</header>
+<main>
+  <section class="intro">
+    <div><div class="eyebrow">VIBE CODING PROJECT</div><h1>공학용 계산기</h1><p>일상 계산부터 삼각함수와 로그까지, 빠르고 정확하게 계산하세요.</p></div>
+    <div class="status"><span class="dot"></span> READY · 로컬 계산 모드</div>
+  </section>
+  <section class="workspace">
+    <div class="calculator">
+      <div class="calc-head"><strong>Calculator</strong><div class="mode"><button id="degBtn" class="active" type="button">DEG</button><button id="radBtn" type="button">RAD</button></div></div>
+      <div class="display" aria-live="polite">
+        <div class="display-meta"><span id="memoryLabel">M 메모리 비어 있음</span><span id="angleLabel">DEG MODE</span></div>
+        <div class="expression" id="expression">계산식을 입력하세요</div><div class="result" id="result">0</div>
+      </div>
+      <div class="keys" id="keys">
+        <button class="key utility" data-action="clear">AC</button><button class="key utility" data-action="delete">DEL</button><button class="key fn" data-value="(">(</button><button class="key fn" data-value=")">)</button><button class="key operator" data-value="÷">÷</button>
+        <button class="key fn" data-value="sin(">sin</button><button class="key fn" data-value="cos(">cos</button><button class="key fn" data-value="tan(">tan</button><button class="key fn" data-value="sqrt(">√</button><button class="key operator" data-value="×">×</button>
+        <button class="key fn" data-value="asin(">sin⁻¹</button><button class="key fn" data-value="acos(">cos⁻¹</button><button class="key fn" data-value="atan(">tan⁻¹</button><button class="key fn" data-value="log(">log</button><button class="key operator" data-value="−">−</button>
+        <button class="key fn" data-value="ln(">ln</button><button class="key fn" data-value="π">π</button><button class="key fn" data-value="e">e</button><button class="key fn" data-value="^">xʸ</button><button class="key operator" data-value="+">+</button>
+        <button class="key" data-value="7">7</button><button class="key" data-value="8">8</button><button class="key" data-value="9">9</button><button class="key fn" data-value="!">x!</button><button class="key fn" data-value="%">%</button>
+        <button class="key" data-value="4">4</button><button class="key" data-value="5">5</button><button class="key" data-value="6">6</button><button class="key fn" data-value="Ans">Ans</button><button class="key fn" data-action="memory">M+</button>
+        <button class="key" data-value="1">1</button><button class="key" data-value="2">2</button><button class="key" data-value="3">3</button><button class="key fn" data-action="memoryRecall">MR</button><button class="key fn" data-action="memoryClear">MC</button>
+        <button class="key zero" data-value="0">0</button><button class="key" data-value=".">.</button><button class="key equals" data-action="equals">=</button>
+      </div>
+    </div>
+    <aside class="side">
+      <section class="side-card"><div class="side-title"><h2>계산 기록</h2><button id="clearHistory" type="button">기록 지우기</button></div><div id="history" class="history-empty">아직 계산 기록이 없습니다.</div></section>
+      <section class="side-card"><div class="side-title"><h2>빠른 사용 안내</h2></div><div class="tips">• 키보드 숫자와 연산자 입력 가능<br>• <kbd>Enter</kbd> 계산 · <kbd>Esc</kbd> 초기화<br>• <kbd>Backspace</kbd> 한 글자 삭제<br>• 삼각함수는 DEG / RAD 전환 지원<br>• Ans로 직전 계산 결과 재사용</div></section>
+    </aside>
+  </section>
+  <div class="footer"><span>ENGINEERING CALC · VIBE CODING</span><span>반응형 웹 · 별도 설치 없이 사용 가능</span></div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let expr = '', answer = 0, memory = null, degrees = true, justEvaluated = false;
+  const expressionEl = $('expression'), resultEl = $('result'), historyEl = $('history');
+  const pretty = s => s.replaceAll('*','×').replaceAll('/','÷').replaceAll('-','−');
+  function render(){expressionEl.textContent = expr ? pretty(expr) : '계산식을 입력하세요'; $('angleLabel').textContent = degrees?'DEG MODE':'RAD MODE'; $('memoryLabel').textContent = memory===null?'M 메모리 비어 있음':'M 메모리 저장됨';}
+  function append(v){
+    if(justEvaluated && /[0-9.(πe]/.test(v)) expr='';
+    justEvaluated=false;
+    if(v==='Ans') v=String(answer);
+    expr += v; resultEl.classList.remove('error'); resultEl.textContent=expr||'0'; render();
+  }
+  function factorial(n){if(!Number.isInteger(n)||n<0||n>170)throw Error('팩토리얼은 0~170의 정수만 가능합니다.');let r=1;for(let i=2;i<=n;i++)r*=i;return r;}
+  function tokenize(s){
+    s=s.replaceAll('×','*').replaceAll('÷','/').replaceAll('−','-').replace(/π/g,'pi');
+    const tokens=[];let i=0;
+    while(i<s.length){
+      if(/\s/.test(s[i])){i++;continue;}
+      const num=s.slice(i).match(/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i);
+      if(num){tokens.push({t:'num',v:Number(num[0])});i+=num[0].length;continue;}
+      const id=s.slice(i).match(/^[a-zA-Z]+/);
+      if(id){tokens.push({t:'id',v:id[0].toLowerCase()});i+=id[0].length;continue;}
+      if('+-*/^()%!,'.includes(s[i])){tokens.push({t:s[i],v:s[i]});i++;continue;}
+      throw Error('지원하지 않는 입력: '+s[i]);
+    }
+    // implicit multiplication: 2pi, 2(3), )(, 2sin(...)
+    const out=[];
+    for(let j=0;j<tokens.length;j++){const a=out[out.length-1],b=tokens[j];if(a&&((a.t==='num'||a.t===')'||a.t==='!'||a.v==='pi'||a.v==='e')&&(b.t==='num'||b.t==='('||b.t==='id')))out.push({t:'*',v:'*'});out.push(b);}
+    return out;
+  }
+  function calculate(source){
+    const ts=tokenize(source);let p=0;
+    const peek=()=>ts[p], take=()=>ts[p++];
+    const angle=x=>degrees?x*Math.PI/180:x;
+    const invAngle=x=>degrees?x*180/Math.PI:x;
+    function primary(){
+      const t=take();if(!t)throw Error('수식이 완성되지 않았습니다.');
+      if(t.t==='num')return t.v;
+      if(t.t==='+')return unary();
+      if(t.t==='-')return -unary();
+      if(t.t==='('){const v=add();if(!peek()||take().t!==')')throw Error('괄호를 확인하세요.');return v;}
+      if(t.t==='id'){
+        if(t.v==='pi')return Math.PI;if(t.v==='e')return Math.E;
+        if(['sin','cos','tan','asin','acos','atan','sqrt','log','ln','abs'].includes(t.v)){
+          let x;if(peek()?.t==='('){take();x=add();if(!peek()||take().t!==')')throw Error('함수 괄호를 확인하세요.');}else{x=primary();}
+          const f={sin:()=>Math.sin(angle(x)),cos:()=>Math.cos(angle(x)),tan:()=>Math.tan(angle(x)),asin:()=>invAngle(Math.asin(x)),acos:()=>invAngle(Math.acos(x)),atan:()=>invAngle(Math.atan(x)),sqrt:()=>Math.sqrt(x),log:()=>Math.log10(x),ln:()=>Math.log(x),abs:()=>Math.abs(x)}[t.v];return f();
+        }
+      }
+      throw Error('수식을 확인하세요.');
+    }
+    function postfix(){let v=primary();while(peek()&&(peek().t==='!'||peek().t==='%')){const op=take().t;v=op==='!'?factorial(v):v/100;}return v;}
+    function power(){let v=postfix();if(peek()?.t==='^'){take();v=Math.pow(v,unary());}return v;}
+    function unary(){return power();}
+    function mul(){let v=unary();while(peek()&&['*','/'].includes(peek().t)){const op=take().t,b=unary();v=op==='*'?v*b:v/b;}return v;}
+    function add(){let v=mul();while(peek()&&['+','-'].includes(peek().t)){const op=take().t,b=mul();v=op==='+'?v+b:v-b;}return v;}
+    const value=add();if(p<ts.length)throw Error('연산자 또는 괄호를 확인하세요.');if(!Number.isFinite(value))throw Error('계산할 수 없는 값입니다.');return value;
+  }
+  function format(n){return Number(n.toPrecision(12)).toLocaleString('en-US',{maximumFractionDigits:10,useGrouping:true});}
+  function evaluate(){
+    if(!expr)return;try{const value=calculate(expr);answer=value;resultEl.classList.remove('error');resultEl.textContent=format(value);addHistory(expr,value);expr=String(value);justEvaluated=true;render();}
+    catch(e){resultEl.classList.add('error');resultEl.textContent=e.message||'계산 오류';}
+  }
+  function addHistory(e,v){if(historyEl.classList.contains('history-empty')){historyEl.className='history-list';historyEl.innerHTML='';}const b=document.createElement('button');b.className='history-item';const s=document.createElement('span'),strong=document.createElement('strong');s.textContent=pretty(e);strong.textContent=format(v);b.append(s,strong);b.addEventListener('click',()=>{expr=String(v);justEvaluated=true;resultEl.textContent=format(v);render();});historyEl.prepend(b);}
+  $('keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.action,v=b.dataset.value;if(a==='clear'){expr='';justEvaluated=false;resultEl.classList.remove('error');resultEl.textContent='0';render();}else if(a==='delete'){expr=expr.slice(0,-1);justEvaluated=false;resultEl.textContent=expr||'0';render();}else if(a==='equals')evaluate();else if(a==='memory'){try{memory=calculate(expr||String(answer));render();}catch{resultEl.textContent='저장할 계산값이 없습니다.';}}else if(a==='memoryRecall'){if(memory!==null)append(String(memory));}else if(a==='memoryClear'){memory=null;render();}else if(v)append(v);});
+  $('degBtn').addEventListener('click',()=>{degrees=true;$('degBtn').classList.add('active');$('radBtn').classList.remove('active');render();});
+  $('radBtn').addEventListener('click',()=>{degrees=false;$('radBtn').classList.add('active');$('degBtn').classList.remove('active');render();});
+  $('clearHistory').addEventListener('click',()=>{historyEl.className='history-empty';historyEl.textContent='아직 계산 기록이 없습니다.';});
+  document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;if(/^[0-9.]$/.test(k))append(k);else if(['+','-','*','/','(',')','^','%','!'].includes(k))append(k);else if(k==='Enter'||k==='='){e.preventDefault();evaluate();}else if(k==='Backspace'){expr=expr.slice(0,-1);resultEl.textContent=expr||'0';render();}else if(k==='Escape'){expr='';resultEl.classList.remove('error');resultEl.textContent='0';render();}});
+  render();
+})();
+</script>
+</body>
+</html>
