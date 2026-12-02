@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101827" />
+  <meta name="description" content="업무와 프로젝트를 기록하는 개인 포트폴리오" />
+  <title>Portfolio | 김기오</title>
+  <style>
+    :root {
+      --ink:#172033; --muted:#687386; --line:#e7ebf1; --paper:#f6f8fb;
+      --navy:#101827; --blue:#4263eb; --cyan:#66d9e8; --white:#fff;
+      --shadow:0 18px 50px rgba(24,39,75,.09);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,"Pretendard","Noto Sans KR",system-ui,-apple-system,sans-serif;line-height:1.65}
+    a{color:inherit;text-decoration:none}
+    button{font:inherit}
+    .wrap{width:min(1120px,calc(100% - 44px));margin:auto}
+    .topbar{height:76px;display:flex;align-items:center;justify-content:space-between}
+    .brand{font-weight:850;letter-spacing:-.04em;font-size:19px}
+    .brand span{color:var(--blue)}
+    .nav{display:flex;gap:28px;color:#667085;font-size:13px;font-weight:650}
+    .nav a:hover{color:var(--blue)}
+    .hero{background:var(--navy);color:white;position:relative;overflow:hidden}
+    .hero:before,.hero:after{content:"";position:absolute;border-radius:50%;filter:blur(2px);pointer-events:none}
+    .hero:before{width:520px;height:520px;right:-100px;top:-270px;background:radial-gradient(circle,rgba(66,99,235,.45),transparent 68%)}
+    .hero:after{width:380px;height:380px;left:36%;bottom:-300px;background:radial-gradient(circle,rgba(102,217,232,.18),transparent 70%)}
+    .hero-inner{position:relative;z-index:1;padding:94px 0 88px;display:grid;grid-template-columns:1.35fr .65fr;gap:60px;align-items:center}
+    .eyebrow{display:inline-flex;align-items:center;gap:9px;color:#aebeff;font-size:12px;font-weight:750;letter-spacing:.13em;text-transform:uppercase}
+    .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 5px #66d9e822}
+    h1{font-size:clamp(42px,6vw,68px);line-height:1.13;letter-spacing:-.055em;margin:22px 0 20px;font-weight:850}
+    h1 em{font-style:normal;color:#91a7ff}
+    .intro{color:#bdc6d6;max-width:620px;font-size:16px;line-height:1.9;margin:0}
+    .hero-actions{display:flex;gap:12px;margin-top:34px;flex-wrap:wrap}
+    .btn{border:1px solid transparent;border-radius:10px;padding:12px 18px;font-size:13px;font-weight:750;cursor:pointer;transition:.2s}
+    .btn-primary{background:#fff;color:#15213a}
+    .btn-primary:hover{transform:translateY(-3px);box-shadow:0 10px 25px #0004}
+    .btn-ghost{border-color:#ffffff40;color:white;background:#ffffff0b}
+    .btn-ghost:hover{background:#ffffff18}
+    .profile-card{justify-self:end;width:min(100%,280px);padding:25px;border:1px solid #ffffff20;background:#ffffff0b;backdrop-filter:blur(12px);border-radius:18px}
+    .avatar{height:78px;width:78px;border-radius:22px;background:linear-gradient(135deg,#91a7ff,#66d9e8);display:grid;place-items:center;color:#101827;font-size:25px;font-weight:900;margin-bottom:20px}
+    .profile-card strong{display:block;font-size:18px}
+    .profile-card small{color:#aeb9cc}
+    .profile-meta{border-top:1px solid #ffffff20;margin-top:20px;padding-top:16px;display:grid;gap:10px;color:#d3dbea;font-size:12px}
+    .profile-meta span{color:#8f9bb0;display:inline-block;width:58px}
+    section{padding:82px 0}
+    .section-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:30px}
+    .kicker{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--blue);text-transform:uppercase}
+    h2{font-size:30px;letter-spacing:-.04em;margin:7px 0 0}
+    .section-note{font-size:13px;color:var(--muted);max-width:420px}
+    .about-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+    .panel{background:white;border:1px solid var(--line);border-radius:16px;padding:27px;box-shadow:0 5px 18px #17203305}
+    .panel h3{font-size:16px;margin:0 0 12px}
+    .panel p{color:var(--muted);font-size:14px;margin:0}
+    .facts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .fact{background:#f7f9fc;border-radius:12px;padding:17px}
+    .fact b{display:block;font-size:21px;letter-spacing:-.04em}
+    .fact span{font-size:11px;color:var(--muted)}
+    .tag-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:19px}
+    .tag{font-size:11px;padding:6px 10px;border-radius:7px;background:#eef2ff;color:#4056c5;font-weight:700}
+    .career{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .career-item{background:white;border:1px solid var(--line);border-radius:15px;padding:23px;display:flex;gap:17px}
+    .career-icon{width:40px;height:40px;border-radius:12px;background:#eef2ff;color:var(--blue);display:grid;place-items:center;font-weight:900;flex:none}
+    .career-item h3{font-size:15px;margin:0}
+    .career-item .period{font-size:11px;color:var(--blue);font-weight:750}
+    .career-item p{font-size:13px;color:var(--muted);margin:8px 0 0}
+    .projects{background:#fff}
+    .project-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .project{border:1px solid var(--line);border-radius:16px;padding:23px;transition:.22s;background:white;position:relative;overflow:hidden}
+    .project:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:#cbd4ff}
+    .project-num{font-size:12px;font-weight:850;color:var(--blue);letter-spacing:.12em}
+    .project h3{font-size:18px;margin:17px 0 8px}
+    .project p{font-size:12px;color:var(--muted);min-height:58px;margin:0 0 20px}
+    .project-link{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:15px;font-size:12px;font-weight:800}
+    .arrow{width:27px;height:27px;border-radius:50%;background:#eef2ff;color:var(--blue);display:grid;place-items:center;transition:.2s}
+    .project:hover .arrow{background:var(--blue);color:white;transform:translateX(3px)}
+    .contact{padding:65px 0;background:#eef2f8}
+    .contact-inner{display:flex;align-items:center;justify-content:space-between;gap:25px}
+    .contact h2{font-size:26px}
+    .contact p{color:var(--muted);font-size:13px;margin:8px 0 0}
+    .contact-link{background:var(--navy);color:white;padding:13px 18px;border-radius:10px;font-size:12px;font-weight:750}
+    footer{padding:25px 0;color:#8992a2;font-size:11px}
+    .footer-inner{display:flex;justify-content:space-between;gap:15px}
+    .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);background:#172033;color:white;padding:11px 16px;border-radius:9px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:10}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(max-width:760px){
+      .wrap{width:min(100% - 32px,560px)}.nav{gap:14px;font-size:11px}
+      .hero-inner{padding:66px 0;grid-template-columns:1fr;gap:35px}
+      .profile-card{justify-self:start;width:100%;max-width:none}
+      section{padding:62px 0}.section-head{display:block}.section-note{margin-top:10px}
+      .about-grid,.career{grid-template-columns:1fr}.project-grid{grid-template-columns:1fr}
+      .project p{min-height:0}.contact-inner{align-items:flex-start;flex-direction:column}
+    }
+    @media(max-width:420px){.nav{gap:10px}.nav a:nth-child(3){display:none}h1{font-size:42px}.facts{gap:8px}.panel{padding:21px}}
+  </style>
+</head>
+<body>
+  <header class="wrap topbar">
+    <a class="brand" href="#home">KIO<span>.</span>PORTFOLIO</a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="#about">소개</a><a href="#career">경력</a><a href="#projects">프로젝트</a><a href="#contact">연락</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="wrap hero-inner">
+        <div>
+          <div class="eyebrow"><i class="dot"></i> PERSONAL PORTFOLIO · 2026</div>
+          <h1>일을 구조화하고,<br><em>가치를 연결합니다.</em></h1>
+          <p class="intro">안녕하세요. 더 나은 업무 경험과 실질적인 성과를 만들기 위해 기획하고 실행하는 김기오입니다. 복잡한 문제를 명확하게 정리하고, 사람과 기술을 연결해 실행 가능한 결과로 만듭니다.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#projects">프로젝트 살펴보기 ↗</a>
+            <a class="btn btn-ghost" href="#about">프로필 보기</a>
+          </div>
+        </div>
+        <aside class="profile-card">
+          <div class="avatar">KIO</div>
+          <strong>김기오 <span style="color:#91a7ff">.</span></strong>
+          <small>기획 · 업무혁신 · 디지털 활용</small>
+          <div class="profile-meta">
+            <div><span>소속</span> [소속 기관 / 부서]</div>
+            <div><span>직무</span> [직위 / 담당 업무]</div>
+            <div><span>관심</span> 기획 · 협업 · AI 활용</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="wrap">
+        <div class="section-head"><div><div class="kicker">01 / About</div><h2>소개</h2></div><p class="section-note">아래 문구는 실제 이력과 담당 업무에 맞게 수정해 사용할 수 있는 소개 초안입니다.</p></div>
+        <div class="about-grid">
+          <article class="panel">
+            <h3>문제를 명확하게, 실행은 구체적으로</h3>
+            <p>업무의 목적과 핵심 과제를 먼저 파악하고, 이해관계자와의 소통을 바탕으로 실행 가능한 계획을 설계합니다. 자료와 데이터를 체계적으로 정리하고 디지털 도구를 활용해 업무 효율과 결과물의 완성도를 높이는 데 관심이 있습니다.</p>
+            <div class="tag-row"><span class="tag">정책·사업 기획</span><span class="tag">문서 구조화</span><span class="tag">업무 프로세스 개선</span><span class="tag">AI·디지털 도구</span></div>
+          </article>
+          <div class="panel">
+            <h3>핵심 역량</h3>
+            <div class="facts">
+              <div class="fact"><b>01</b><span>기획 및 문제 정의</span></div>
+              <div class="fact"><b>02</b><span>자료 분석·문서 작성</span></div>
+              <div class="fact"><b>03</b><span>협업 및 조정</span></div>
+              <div class="fact"><b>04</b><span>디지털 업무 활용</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="career" style="background:#f0f3f8">
+      <div class="wrap">
+        <div class="section-head"><div><div class="kicker">02 / Experience</div><h2>소속 및 주요 경력</h2></div><p class="section-note">정확한 기관명, 재직 기간, 담당 사업과 성과를 입력해 주세요.</p></div>
+        <div class="career">
+          <article class="career-item"><div class="career-icon">01</div><div><div class="period">[YYYY.MM – 현재]</div><h3>[현 소속 기관 / 부서 / 직위]</h3><p>[담당 업무 및 주요 역할을 1~2문장으로 기재합니다.]</p></div></article>
+          <article class="career-item"><div class="career-icon">02</div><div><div class="period">[YYYY.MM – YYYY.MM]</div><h3>[이전 소속 / 주요 경력]</h3><p>[수행한 업무, 참여한 사업 또는 조직 내 역할을 기재합니다.]</p></div></article>
+          <article class="career-item"><div class="career-icon">03</div><div><div class="period">[YYYY.MM – YYYY.MM]</div><h3>[주요 프로젝트 / 성과]</h3><p>[성과를 수치나 구체적인 산출물 중심으로 작성합니다.]</p></div></article>
+          <article class="career-item"><div class="career-icon">04</div><div><div class="period">[YYYY.MM – YYYY.MM]</div><h3>[교육·자격·기타 활동]</h3><p>[관련 교육, 자격, 연구, 발표 및 대외 활동을 기재합니다.]</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="projects" id="projects">
+      <div class="wrap">
+        <div class="section-head"><div><div class="kicker">03 / Selected Works</div><h2>프로젝트 아카이브</h2></div><p class="section-note">각 번호를 누르면 별도 페이지로 이동합니다. 상세 페이지는 추후 파일을 추가하면 됩니다.</p></div>
+        <div class="project-grid">
+          <a class="project" href="1.html" aria-label="1번 기획문서 페이지로 이동">
+            <div class="project-num">PROJECT 01</div><h3>기획문서</h3><p>문제 정의부터 추진 방향, 실행 과제와 의사결정 사항까지 정리한 기획 자료입니다.</p>
+            <div class="project-link"><span>1.html 열기</span><span class="arrow">↗</span></div>
+          </a>
+          <a class="project" href="2.html" aria-label="2번 바이브코딩 결과물 페이지로 이동">
+            <div class="project-num">PROJECT 02</div><h3>바이브코딩 결과물</h3><p>아이디어를 빠르게 프로토타입으로 구현하고 실제 사용 흐름을 검토한 결과물입니다.</p>
+            <div class="project-link"><span>2.html 열기</span><span class="arrow">↗</span></div>
+          </a>
+          <a class="project" href="3.html" aria-label="3번 최종 프로젝트 페이지로 이동">
+            <div class="project-num">PROJECT 03</div><h3>최종 프로젝트</h3><p>기획과 구현 과정을 통합해 완성한 프로젝트의 목표, 주요 기능 및 결과를 소개합니다.</p>
+            <div class="project-link"><span>3.html 열기</span><span class="arrow">↗</span></div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <div class="wrap contact-inner">
+        <div><div class="kicker">04 / Contact</div><h2>함께 더 나은 결과를 만들어갑니다.</h2><p>협업 및 문의를 위한 연락처를 아래 버튼에 연결해 주세요.</p></div>
+        <button class="contact-link" id="contactBtn" type="button">연락처 정보 보기 ↗</button>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap footer-inner"><span>© 2026 KIO. All rights reserved.</span><span>Designed with clarity · Built for work</span></div></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+    document.getElementById('contactBtn').addEventListener('click', () => {
+      showToast('이메일 또는 연락처를 실제 정보로 연결해 주세요.');
+    });
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener('click', () => {
+        const target = document.querySelector(link.getAttribute('href'));
+        if (target) target.scrollIntoView({behavior:'smooth'});
+      });
+    });
+  </script>
+</body>
+</html>
