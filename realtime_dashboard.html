@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1220">
+<title>실시간 데이터 현황 대시보드</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--line:#263750;--text:#edf4ff;--muted:#91a4bf;--accent:#56d6c9;--blue:#6da8ff;--orange:#ffbd69;--red:#ff7e88}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#17365a 0%,transparent 60%),var(--bg);color:var(--text);font-family:Inter,"Noto Sans KR",system-ui,-apple-system,sans-serif}
+.wrap{max-width:1500px;margin:auto;padding:28px 24px 48px}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--accent);font-weight:800}.title{font-size:clamp(25px,4vw,38px);font-weight:800;letter-spacing:-.04em;margin:7px 0}.sub{color:var(--muted);font-size:13px}
+.status{display:flex;align-items:center;gap:9px;background:#132b31;border:1px solid #24504e;color:#a6f2df;padding:10px 14px;border-radius:999px;font-size:12px;font-weight:700}.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}.dot.off{background:var(--red);box-shadow:none}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 20px}.toolbar button,.toolbar select,.toolbar input,.control select,.control input{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:10px;font:inherit;font-size:13px;outline:none}.toolbar button{cursor:pointer}.toolbar button.primary{background:var(--accent);color:#06201e;border-color:var(--accent);font-weight:800}.toolbar button:hover{filter:brightness(1.1)}.meta{font-size:12px;color:var(--muted);margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}.card,.panel{background:linear-gradient(145deg,rgba(23,36,58,.96),rgba(16,27,44,.96));border:1px solid var(--line);border-radius:17px;box-shadow:0 12px 30px #0002}.kpi{padding:18px 19px;min-height:116px}.kpi-label{color:var(--muted);font-size:12px}.kpi-value{font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.04em;margin-top:13px;overflow-wrap:anywhere}.kpi-note{font-size:11px;color:var(--accent);margin-top:5px}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:14px;margin-bottom:14px}.panel{padding:18px;min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}.panel h2{font-size:15px;margin:0;font-weight:750}.panel p.hint{font-size:11px;color:var(--muted);margin:5px 0 0}.control{display:flex;gap:7px;align-items:center;color:var(--muted);font-size:11px}.control select{padding:8px 10px;max-width:190px}.chartbox{height:290px;position:relative}.chartbox canvas{width:100%;height:100%}
+.bottom{display:grid;grid-template-columns:1fr;gap:14px}.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:13px}.filters input{flex:1;min-width:180px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:9px}.tablewrap{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:11px}table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}th,td{padding:11px 13px;border-bottom:1px solid #263750;text-align:left}th{position:sticky;top:0;background:#1a2a43;color:#b9cbe2;z-index:1;cursor:pointer}tbody tr:hover{background:#ffffff08}td.num{text-align:right;font-variant-numeric:tabular-nums}.empty{padding:40px;text-align:center;color:var(--muted);font-size:13px}.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:12px}
+.loader{display:none;position:fixed;inset:0;background:#07101dcc;z-index:10;align-items:center;justify-content:center;backdrop-filter:blur(5px)}.loader.show{display:flex}.loader div{background:var(--panel);padding:20px 25px;border:1px solid var(--line);border-radius:14px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.main{grid-template-columns:1fr}}
+@media(max-width:520px){.wrap{padding:19px 13px 35px}.grid{gap:9px}.kpi{padding:14px;min-height:100px}.panel{padding:14px}.chartbox{height:245px}.meta{width:100%;margin-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div><div class="eyebrow">LIVE DATA MONITOR</div><div class="title">실시간 현황 대시보드</div><div class="sub">Google 스프레드시트 공개 CSV 기반 · 30초 자동 갱신</div></div>
+ <div class="status"><span class="dot" id="dot"></span><span id="statusText">데이터 연결 대기</span></div>
+</header>
+<div class="toolbar">
+ <button class="primary" id="refreshBtn">↻ 지금 새로고침</button>
+ <label class="control">갱신 주기 <select id="interval"><option value="30" selected>30초</option><option value="60">1분</option><option value="120">2분</option><option value="300">5분</option></select></label>
+ <button id="pauseBtn">Ⅱ 자동갱신 일시정지</button>
+ <button id="downloadBtn">↓ CSV 내보내기</button>
+ <div class="meta">마지막 갱신: <span id="lastUpdate">-</span> · 다음 갱신: <span id="countdown">30초</span></div>
+</div>
+<section class="grid">
+ <article class="card kpi"><div class="kpi-label">전체 데이터 건수</div><div class="kpi-value" id="kpiRows">-</div><div class="kpi-note">현재 불러온 레코드</div></article>
+ <article class="card kpi"><div class="kpi-label">수치 데이터 항목</div><div class="kpi-value" id="kpiNumeric">-</div><div class="kpi-note">자동 인식된 숫자형 열</div></article>
+ <article class="card kpi"><div class="kpi-label">최근 데이터 날짜</div><div class="kpi-value" id="kpiDate">-</div><div class="kpi-note" id="kpiDateNote">날짜 열 자동 탐색</div></article>
+ <article class="card kpi"><div class="kpi-label">선택 지표 합계</div><div class="kpi-value" id="kpiSum">-</div><div class="kpi-note" id="kpiSumNote">차트 지표 기준</div></article>
+</section>
+<section class="main">
+ <article class="panel"><div class="panel-head"><div><h2>지표 추이</h2><p class="hint">날짜 또는 분류별 선택 지표</p></div><div class="control">지표 <select id="metric"></select></div></div><div class="chartbox"><canvas id="trend"></canvas></div></article>
+ <article class="panel"><div class="panel-head"><div><h2>분류별 현황</h2><p class="hint">선택한 분류 기준 상위 항목</p></div><div class="control">분류 <select id="dimension"></select></div></div><div class="chartbox"><canvas id="distribution"></canvas></div></article>
+</section>
+<section class="bottom">
+ <article class="panel"><div class="panel-head"><div><h2>원본 데이터</h2><p class="hint" id="tableInfo">전체 데이터 표시</p></div></div><div class="filters"><input id="search" placeholder="전체 열에서 검색..."><select id="pageSize" class="toolbar" style="margin:0"><option>25</option><option>50</option><option>100</option><option>250</option></select></div><div class="tablewrap"><table><thead id="thead"></thead><tbody id="tbody"><tr><td class="empty">데이터를 불러오는 중입니다.</td></tr></tbody></table></div><div class="foot"><span id="rowCount">0건</span><span>열 제목을 클릭하면 정렬됩니다.</span></div></article>
+</section>
+<div class="foot"><span>데이터 원본: 공개 Google 스프레드시트 CSV</span><span>※ 실제 갱신은 브라우저가 열려 있는 동안 수행됩니다.</span></div>
+</div>
+<div class="loader" id="loader"><div>데이터를 불러오는 중입니다…</div></div>
+<script>
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRgrU_tkkhlDaUfBgQitbtk9Hw3swBEK6wbzLlPmq9XJZi_C8g7-NGkI6oHw9LhVHGcr84LYkO8dYrH/pub?output=csv";
+let headers=[], rows=[], numericCols=[], dateCol=null, sortCol=-1, sortDir=1, timer=null, tick=null, remaining=30, paused=false, lastSuccess=null;
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:2});
+function parseCSV(text){
+ const out=[];let row=[],cell='',q=false;
+ for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];
+  if(q){if(c==='"'&&n==='"'){cell+='"';i++}else if(c==='"')q=false;else cell+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(cell);cell=''}else if(c==='\n'){row.push(cell.replace(/\r$/,''));if(row.some(x=>x.trim()!==''))out.push(row);row=[];cell=''}else cell+=c;
+ }
+ row.push(cell.replace(/\r$/,''));if(row.some(x=>x.trim()!==''))out.push(row);
+ if(!out.length)return {headers:[],rows:[]};
+ const h=out.shift().map((x,i)=>x.trim()||`열 ${i+1}`);
+ return {headers:h,rows:out.map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]??'').trim()])))};
+}
+function num(v){if(v==null||v==='')return NaN;let s=String(v).replace(/[,\s₩원%％]/g,'').replace(/[−–]/g,'-');if(!/^[-+]?(?:\d+\.?\d*|\.\d+)$/.test(s))return NaN;return Number(s)}
+function dateValue(v){if(!v)return NaN;let s=String(v).trim().replace(/[년./]/g,'-').replace(/월/g,'-').replace(/일/g,'');let t=Date.parse(s);return t}
+function detect(){
+ numericCols=headers.filter(h=>{const vals=rows.map(r=>r[h]).filter(v=>v!=='');return vals.length>0&&vals.filter(v=>Number.isFinite(num(v))).length/vals.length>=.65});
+ dateCol=headers.find(h=>/날짜|일자|일시|date|time|년월/i.test(h))||headers.find(h=>{const a=rows.slice(0,30).map(r=>r[h]).filter(Boolean);return a.length>0&&a.filter(v=>Number.isFinite(dateValue(v))).length/a.length>.65})||null;
+}
+function fillSelect(id,arr,preferred){const el=$(id),old=el.value;el.innerHTML='';arr.forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=x;el.append(o)});el.value=arr.includes(old)?old:(arr.includes(preferred)?preferred:arr[0]||'')}
+function render(){
+ const metric=$('metric').value,dim=$('dimension').value;
+ $('kpiRows').textContent=fmt(rows.length);$('kpiNumeric').textContent=numericCols.length;
+ const dates=dateCol?rows.map(r=>dateValue(r[dateCol])).filter(Number.isFinite):[];
+ $('kpiDate').textContent=dates.length?new Date(Math.max(...dates)).toLocaleDateString('ko-KR'):'-';$('kpiDateNote').textContent=dateCol?dateCol:'날짜 열을 찾지 못했습니다';
+ const sum=metric?rows.reduce((a,r)=>a+(Number.isFinite(num(r[metric]))?num(r[metric]):0),0):0;
+ $('kpiSum').textContent=metric?fmt(sum):'-';$('kpiSumNote').textContent=metric?`${metric} 합계`:'수치 열 없음';
+ drawTrend(metric);drawDistribution(dim,metric);renderTable();
+}
+function setup(){
+ detect();fillSelect('metric',numericCols,numericCols[0]);const dims=headers.filter(h=>!numericCols.includes(h));fillSelect('dimension',dims.filter(h=>h!==dateCol),dims.find(h=>/발전소|지역|구분|유형|에너지원|항목|명칭|name|type/i.test(h))||dims[0]);
+ render();
+}
+function canvas(id){const c=$(id),dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);return {x,w,h}}
+function drawTrend(metric){
+ const {x,w,h}=canvas('trend');x.clearRect(0,0,w,h);if(!metric){x.fillStyle='#91a4bf';x.fillText('표시할 숫자형 지표가 없습니다.',15,30);return}
+ const group=dateCol?dateCol:($('dimension').value||headers[0]), map=new Map();
+ rows.forEach(r=>{let key=r[group]||'(미분류)',v=num(r[metric]);if(!Number.isFinite(v))return;map.set(key,(map.get(key)||0)+v)});
+ let arr=[...map.entries()];if(dateCol===group)arr.sort((a,b)=>dateValue(a[0])-dateValue(b[0]));else arr=arr.sort((a,b)=>b[1]-a[1]).slice(0,18);
+ if(arr.length>35)arr=arr.slice(-35);
+ plotBars(x,w,h,arr.map(a=>a[0]),arr.map(a=>a[1]),true);
+}
+function drawDistribution(dim,metric){
+ const {x,w,h}=canvas('distribution');x.clearRect(0,0,w,h);if(!dim||!metric){x.fillStyle='#91a4bf';x.fillText('분류 또는 숫자 지표가 없습니다.',15,30);return}
+ const m=new Map();rows.forEach(r=>{let k=r[dim]||'(미분류)',v=num(r[metric]);if(Number.isFinite(v))m.set(k,(m.get(k)||0)+v)});
+ const a=[...m.entries()].sort((p,q)=>q[1]-p[1]).slice(0,8);plotBars(x,w,h,a.map(z=>z[0]),a.map(z=>z[1]),false);
+}
+function plotBars(x,w,h,labels,values,vertical){
+ if(!values.length){x.fillStyle='#91a4bf';x.fillText('표시할 데이터가 없습니다.',15,30);return}
+ const max=Math.max(...values.map(Math.abs),1),left=vertical?44:Math.min(125,w*.38),right=15,top=12,bottom=vertical?48:10;
+ x.font='11px system-ui';x.strokeStyle='#2b3d57';x.fillStyle='#91a4bf';x.lineWidth=1;
+ if(vertical){const cw=(w-left-right)/values.length,bh=h-top-bottom;for(let j=0;j<4;j++){let y=top+bh*j/3;x.beginPath();x.moveTo(left,y);x.lineTo(w-right,y);x.stroke();x.fillText(fmt(max*(1-j/3)),2,y+4)}
+ values.forEach((v,i)=>{let bhh=Math.abs(v)/max*(h-top-bottom),xx=left+i*cw+cw*.18,yy=h-bottom-bhh;x.fillStyle='#56d6c9';x.fillRect(xx,yy,cw*.64,bhh);x.save();x.translate(xx+cw*.5,h-bottom+8);x.rotate(-.45);x.fillStyle='#91a4bf';x.textAlign='right';x.fillText(String(labels[i]).slice(0,16),0,0);x.restore()})}
+ else{const step=(h-top-bottom)/values.length;values.forEach((v,i)=>{let y=top+i*step;x.fillStyle='#91a4bf';x.textAlign='right';x.fillText(String(labels[i]).slice(0,17),left-9,y+step*.62);x.fillStyle='#263750';x.fillRect(left,y+step*.2,w-left-right,Math.max(7,step*.55));x.fillStyle=i===0?'#56d6c9':'#6da8ff';let bw=Math.max(1,Math.abs(v)/max*(w-left-right));x.fillRect(left,y+step*.2,bw,Math.max(7,step*.55));x.fillStyle='#dce8f8';x.textAlign='left';x.fillText(fmt(v),Math.min(left+bw+6,w-45),y+step*.62)})}
+}
+function renderTable(){
+ const q=$('search').value.toLowerCase(),size=Number($('pageSize').value),filtered=rows.filter(r=>headers.some(h=>String(r[h]??'').toLowerCase().includes(q)));
+ const sorted=[...filtered];if(sortCol>=0)sorted.sort((a,b)=>{let av=a[headers[sortCol]]||'',bv=b[headers[sortCol]]||'',an=num(av),bn=num(bv);return (Number.isFinite(an)&&Number.isFinite(bn)?an-bn:String(av).localeCompare(String(bv),'ko'))*sortDir});
+ $('thead').innerHTML='<tr>'+headers.map((h,i)=>`<th data-col="${i}">${esc(h)}${sortCol===i?(sortDir===1?' ↑':' ↓'):''}</th>`).join('')+'</tr>';
+ $('tbody').innerHTML=sorted.slice(0,size).map(r=>'<tr>'+headers.map(h=>{const v=r[h]??'';return `<td class="${Number.isFinite(num(v))&&v!==''?'num':''}">${esc(v)}</td>`}).join('')+'</tr>').join('')||`<tr><td class="empty" colspan="${headers.length||1}">검색 결과가 없습니다.</td></tr>`;
+ $('tableInfo').textContent=`검색 결과 ${fmt(filtered.length)}건 중 ${Math.min(size,filtered.length)}건 표시`;$('rowCount').textContent=`${fmt(filtered.length)}건`;
+ $('thead').querySelectorAll('th').forEach(th=>th.addEventListener('click',()=>{const i=Number(th.dataset.col);sortDir=sortCol===i?-sortDir:1;sortCol=i;renderTable()}));
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function refresh(){
+ $('loader').classList.add('show');$('statusText').textContent='데이터 업데이트 중';
+ try{
+  const res=await fetch(CSV_URL+'&_='+Date.now(),{cache:'no-store',mode:'cors'});if(!res.ok)throw Error(`HTTP ${res.status}`);
+  const txt=await res.text();if(!txt.trim()||txt.trim().startsWith('<!DOCTYPE'))throw Error('CSV 응답을 확인할 수 없습니다.');
+  const parsed=parseCSV(txt);if(!parsed.headers.length)throw Error('CSV 데이터가 비어 있습니다.');
+  headers=parsed.headers;rows=parsed.rows;setup();lastSuccess=new Date();$('lastUpdate').textContent=lastSuccess.toLocaleTimeString('ko-KR');$('statusText').textContent='실시간 연결 정상';$('dot').classList.remove('off');
+ }catch(e){$('statusText').textContent='연결 오류';$('dot').classList.add('off');if(!rows.length)$('tbody').innerHTML=`<tr><td class="empty">데이터를 불러오지 못했습니다: ${esc(e.message)}<br><br>시트가 웹에 게시되어 있는지, 공개 CSV 주소 및 브라우저의 CORS 접근이 허용되는지 확인하세요.</td></tr>`;console.error(e)}
+ finally{$('loader').classList.remove('show');remaining=Number($('interval').value)}
+}
+function start(){clearInterval(timer);clearInterval(tick);remaining=Number($('interval').value);if(paused)return;timer=setInterval(refresh,remaining*1000);tick=setInterval(()=>{remaining=Math.max(0,remaining-1);$('countdown').textContent=remaining+'초'},1000)}
+$('refreshBtn').onclick=()=>{refresh();start()};$('interval').onchange=start;
+$('pauseBtn').onclick=()=>{paused=!paused;$('pauseBtn').textContent=paused?'▶ 자동갱신 재개':'Ⅱ 자동갱신 일시정지';if(paused){clearInterval(timer);clearInterval(tick);$('countdown').textContent='일시정지'}else start()};
+$('metric').onchange=render;$('dimension').onchange=render;$('search').oninput=renderTable;$('pageSize').onchange=renderTable;
+$('downloadBtn').onclick=()=>{const q=$('search').value.toLowerCase(),data=rows.filter(r=>headers.some(h=>String(r[h]??'').toLowerCase().includes(q)));const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const csv=[headers.map(quote).join(','),...data.map(r=>headers.map(h=>quote(r[h])).join(','))].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='dashboard-data.csv';a.click();URL.revokeObjectURL(a.href)};
+window.addEventListener('resize',()=>{if(rows.length){drawTrend($('metric').value);drawDistribution($('dimension').value,$('metric').value)}});
+refresh().then(start);
+</script>
+</body>
+</html>
